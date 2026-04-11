@@ -1,13 +1,25 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AppContext } from "./context/AppContext";
 
 function App() {
   const { state, dispatch } = useContext(AppContext);
 
+  const [projectName, setProjectName] = useState("");
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [taskName, setTaskName] = useState("");
+
+  const selectedProject = state.projects.find(
+    (project) => project.id === selectedProjectId,
+  );
+
   function handleAddProject() {
+    if (projectName.trim() === "") {
+      return;
+    }
+
     const newProject = {
       id: Date.now().toString(),
-      name: "Project 1",
+      name: projectName,
       tasks: [],
     };
 
@@ -15,11 +27,46 @@ function App() {
       type: "ADD_PROJECT",
       payload: newProject,
     });
+
+    setProjectName("");
+  }
+
+  function handleAddTask() {
+    if (taskName.trim() === "") {
+      return;
+    }
+
+    if (selectedProjectId === "") {
+      return;
+    }
+
+    const newTask = {
+      id: Date.now().toString(),
+      title: taskName,
+      completed: false,
+    };
+
+    dispatch({
+      type: "ADD_TASK",
+      payload: {
+        projectId: selectedProjectId,
+        task: newTask,
+      },
+    });
+
+    setTaskName("");
   }
 
   return (
     <div>
-      <h1>Projects</h1>
+      <h1>Team Task Hub</h1>
+
+      <input
+        type="text"
+        placeholder="Enter project name"
+        value={projectName}
+        onChange={(e) => setProjectName(e.target.value)}
+      />
 
       <button onClick={handleAddProject}>Add Project</button>
 
@@ -31,6 +78,9 @@ function App() {
         <ul>
           {state.projects.map((project) => (
             <li key={project.id}>
+              <button onClick={() => setSelectedProjectId(project.id)}>
+                Select
+              </button>{" "}
               {project.name}{" "}
               <button
                 onClick={() =>
@@ -45,6 +95,37 @@ function App() {
             </li>
           ))}
         </ul>
+      )}
+
+      <h2>Selected Project</h2>
+      {selectedProject ? (
+        <div>
+          <h3>{selectedProject.name}</h3>
+          <input
+            type="text"
+            placeholder="Enter task name"
+            value={taskName}
+            onChange={(e) => setTaskName(e.target.value)}
+          />
+          <button onClick={handleAddTask}>Add Task</button>
+
+          <h3>Tasks</h3>
+
+          {selectedProject.tasks.length === 0 ? (
+            <p>No tasks available.</p>
+          ) : (
+            <ul>
+              {selectedProject.tasks.map((task) => (
+                <li key={task.id}>
+                  {task.title} -{" "}
+                  {task.completed ? "Completed" : "Not Completed"}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <p>No project selected.</p>
       )}
     </div>
   );

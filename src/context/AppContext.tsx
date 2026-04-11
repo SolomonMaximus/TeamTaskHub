@@ -1,14 +1,21 @@
 import { createContext, useReducer } from "react";
 import type { ReactNode, Dispatch } from "react";
 import type { Project } from "../types/project";
+import type { Task } from "../types/task";
 
 type State = {
   projects: Project[];
 };
 
+type AddTaskPayload = {
+  projectId: string;
+  task: Task;
+};
+
 type Action =
   | { type: "ADD_PROJECT"; payload: Project }
-  | { type: "DELETE_PROJECT"; payload: string };
+  | { type: "DELETE_PROJECT"; payload: string }
+  | { type: "ADD_TASK"; payload: AddTaskPayload };
 
 const initialState: State = {
   projects: [],
@@ -26,6 +33,20 @@ function reducer(state: State, action: Action): State {
           (project) => project.id !== action.payload,
         ),
       };
+
+    case "ADD_TASK":
+      return {
+        ...state,
+        projects: state.projects.map((project) =>
+          project.id === action.payload.projectId
+            ? {
+                ...project,
+                tasks: [...project.tasks, action.payload.task],
+              }
+            : project,
+        ),
+      };
+
     default:
       return state;
   }
