@@ -1,5 +1,6 @@
 import { useContext, useState } from "react";
 import { AppContext } from "./context/AppContext";
+import { useTaskFilters } from "./hooks/useTaskFilters";
 
 function App() {
   const { state, dispatch } = useContext(AppContext);
@@ -11,6 +12,14 @@ function App() {
   const selectedProject = state.projects.find(
     (project) => project.id === selectedProjectId,
   );
+
+  const {
+    searchText,
+    setSearchText,
+    filterStatus,
+    setFilterStatus,
+    filteredTasks,
+  } = useTaskFilters(selectedProject ? selectedProject.tasks : []);
 
   function handleAddProject() {
     if (projectName.trim() === "") {
@@ -109,13 +118,35 @@ function App() {
           />
           <button onClick={handleAddTask}>Add Task</button>
 
+          <h3> Search and Filter Tasks</h3>
+
+          <input
+            type="text"
+            placeholder="Search tasks"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+          />
+
+          <select
+            value={filterStatus}
+            onChange={(e) =>
+              setFilterStatus(
+                e.target.value as "all" | "completed" | "not_completed",
+              )
+            }
+          >
+            <option value="all">All</option>
+            <option value="completed">Completed</option>
+            <option value="not_completed">Not Completed</option>
+          </select>
+
           <h3>Tasks</h3>
 
-          {selectedProject.tasks.length === 0 ? (
-            <p>No tasks available.</p>
+          {filteredTasks.length === 0 ? (
+            <p>No matching tasks</p>
           ) : (
             <ul>
-              {selectedProject.tasks.map((task) => (
+              {filteredTasks.map((task) => (
                 <li key={task.id}>
                   {task.title} -{" "}
                   {task.completed ? "Completed" : "Not Completed"}{" "}
