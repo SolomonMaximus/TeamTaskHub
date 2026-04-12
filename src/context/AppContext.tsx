@@ -25,12 +25,19 @@ type ToggleTaskPayload = {
   taskId: string;
 };
 
+type UpdateTaskPayload = {
+  projectId: string;
+  taskId: string;
+  title: string;
+};
+
 type Action =
   | { type: "ADD_PROJECT"; payload: Project }
   | { type: "DELETE_PROJECT"; payload: string }
   | { type: "ADD_TASK"; payload: AddTaskPayload }
   | { type: "DELETE_TASK"; payload: DeleteTaskPayload }
-  | { type: "TOGGLE_TASK"; payload: ToggleTaskPayload };
+  | { type: "TOGGLE_TASK"; payload: ToggleTaskPayload }
+  | { type: "UPDATE_TASK"; payload: UpdateTaskPayload };
 
 const initialState: State = {
   projects: [],
@@ -87,6 +94,23 @@ function reducer(state: State, action: Action): State {
                 tasks: project.tasks.map((task) =>
                   task.id === action.payload.taskId
                     ? { ...task, completed: !task.completed }
+                    : task,
+                ),
+              }
+            : project,
+        ),
+      };
+
+    case "UPDATE_TASK":
+      return {
+        ...state,
+        projects: state.projects.map((project) =>
+          project.id === action.payload.projectId
+            ? {
+                ...project,
+                tasks: project.tasks.map((task) =>
+                  task.id === action.payload.taskId
+                    ? { ...task, title: action.payload.title }
                     : task,
                 ),
               }
