@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import { AppContext } from "./context/AppContext";
 import { useTaskFilters } from "./hooks/useTaskFilters";
+import { useSelectedProject } from "./hooks/useSelectedProject";
 
 function App() {
   const { state, dispatch } = useContext(AppContext);
@@ -9,9 +10,7 @@ function App() {
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [taskName, setTaskName] = useState("");
 
-  const selectedProject = state.projects.find(
-    (project) => project.id === selectedProjectId,
-  );
+  const selectedProject = useSelectedProject(state.projects, selectedProjectId);
 
   const {
     searchText,
