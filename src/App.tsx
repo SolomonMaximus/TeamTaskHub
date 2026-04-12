@@ -118,7 +118,33 @@ function App() {
               {selectedProject.tasks.map((task) => (
                 <li key={task.id}>
                   {task.title} -{" "}
-                  {task.completed ? "Completed" : "Not Completed"}
+                  {task.completed ? "Completed" : "Not Completed"}{" "}
+                  <button
+                    onClick={() =>
+                      dispatch({
+                        type: "TOGGLE_TASK",
+                        payload: {
+                          projectId: selectedProjectId,
+                          taskId: task.id,
+                        },
+                      })
+                    }
+                  >
+                    Completed | Not Completed
+                  </button>
+                  <button
+                    onClick={() =>
+                      dispatch({
+                        type: "DELETE_TASK",
+                        payload: {
+                          projectId: selectedProjectId,
+                          taskId: task.id,
+                        },
+                      })
+                    }
+                  >
+                    Delete
+                  </button>
                 </li>
               ))}
             </ul>

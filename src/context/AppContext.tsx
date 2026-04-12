@@ -1,7 +1,10 @@
-import { createContext, useReducer } from "react";
+import { createContext } from "react";
 import type { ReactNode, Dispatch } from "react";
 import type { Project } from "../types/project";
 import type { Task } from "../types/task";
+import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useReducer, useEffect } from "react";
+import { projectsValidator } from "../types/zodValidation";
 
 type State = {
   projects: Project[];
@@ -12,10 +15,22 @@ type AddTaskPayload = {
   task: Task;
 };
 
+type DeleteTaskPayload = {
+  projectId: string;
+  taskId: string;
+};
+
+type ToggleTaskPayload = {
+  projectId: string;
+  taskId: string;
+};
+
 type Action =
   | { type: "ADD_PROJECT"; payload: Project }
   | { type: "DELETE_PROJECT"; payload: string }
-  | { type: "ADD_TASK"; payload: AddTaskPayload };
+  | { type: "ADD_TASK"; payload: AddTaskPayload }
+  | { type: "DELETE_TASK"; payload: DeleteTaskPayload }
+  | { type: "TOGGLE_TASK"; payload: ToggleTaskPayload };
 
 const initialState: State = {
   projects: [],
@@ -47,6 +62,38 @@ function reducer(state: State, action: Action): State {
         ),
       };
 
+    case "DELETE_TASK":
+      return {
+        ...state,
+        projects: state.projects.map((project) =>
+          project.id === action.payload.projectId
+            ? {
+                ...project,
+                tasks: project.tasks.filter(
+                  (task) => task.id !== action.payload.taskId,
+                ),
+              }
+            : project,
+        ),
+      };
+
+    case "TOGGLE_TASK":
+      return {
+        ...state,
+        projects: state.projects.map((project) =>
+          project.id === action.payload.projectId
+            ? {
+                ...project,
+                tasks: project.tasks.map((task) =>
+                  task.id === action.payload.taskId
+                    ? { ...task, completed: !task.completed }
+                    : task,
+                ),
+              }
+            : project,
+        ),
+      };
+
     default:
       return state;
   }
@@ -67,7 +114,18 @@ type AppProviderProps = {
 };
 
 export function AppProvider({ children }: AppProviderProps) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [savedProjects, setSavedProjects] = useLocalStorage<Project[]>(
+    "projects",
+    [],
+    projectsValidator,
+  );
+  const [state, dispatch] = useReducer(reducer, {
+    projects: savedProjects,
+  });
+
+  useEffect(() => {
+    setSavedProjects(state.projects);
+  }, [state.projects, setSavedProjects]);
 
   return (
     <AppContext.Provider value={{ state, dispatch }}>
