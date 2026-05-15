@@ -109,8 +109,8 @@ function App() {
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Paper elevation={3} sx={{ p: 3, mb: 3 }}>
-        <Typography variant="h3" gutterBottom>
-          <h1>Team Task Hub</h1>
+        <Typography variant="h3" component="h1" gutterBottom>
+          Team Task Hub
         </Typography>
 
         <Typography variant="body1" sx={{ mb: 2 }}>
